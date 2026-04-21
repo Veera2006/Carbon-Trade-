@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Reports — Carbon Trade</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --green: #00c896; --dark: #0a0f0d; --card: #111a15; --card2: #0d1610;
+            --border: #1e2e24; --text: #e8f5ee; --muted: #5a7a65;
+            --red: #ff6b6b; --yellow: #ffd166; --blue: #74b9ff;
+        }
+        body { font-family: 'DM Sans', sans-serif; background: var(--dark); color: var(--text); }
+
+        .navbar {
+            background: var(--card); border-bottom: 1px solid var(--border);
+            padding: 0 32px; display: flex; align-items: center;
+            justify-content: space-between; height: 64px;
+            position: sticky; top: 0; z-index: 100;
+        }
+        .nav-logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 18px; color: var(--green); display: flex; align-items: center; gap: 8px; }
+        .nav-dot { width: 8px; height: 8px; background: var(--green); border-radius: 50%; animation: pulse 2s infinite; }
+        @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.4;transform:scale(1.6)} }
+        .nav-links { display: flex; align-items: center; gap: 4px; }
+        .nav-links a { color: var(--muted); text-decoration: none; font-size: 14px; padding: 8px 16px; border-radius: 6px; transition: all 0.2s; }
+        .nav-links a:hover, .nav-links a.active { color: var(--text); background: var(--border); }
+        .nav-links a.logout { color: var(--red); border: 1px solid rgba(255,107,107,0.2); }
+
+        .main { padding: 32px; max-width: 1200px; margin: auto; }
+        .page-header { margin-bottom: 32px; }
+        .page-header h1 { font-family: 'Syne', sans-serif; font-size: 32px; font-weight: 800; margin-bottom: 6px; }
+        .page-header p { color: var(--muted); font-size: 14px; }
+
+        .filter-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 28px; margin-bottom: 28px; }
+        .filter-title { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; margin-bottom: 20px; color: var(--text); }
+        .filter-row { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 16px; align-items: end; }
+        .field label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; display: block; margin-bottom: 8px; }
+        input[type="date"], select {
+            width: 100%; padding: 12px 16px; background: var(--dark); border: 1px solid var(--border);
+            border-radius: 8px; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 14px; outline: none; transition: border-color 0.2s;
+        }
+        input[type="date"]:focus, select:focus { border-color: var(--green); }
+        input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.5); }
+        select option { background: var(--dark); }
+
+        .btn { padding: 12px 28px; background: var(--green); color: var(--dark); border: none; border-radius: 8px; font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; cursor: pointer; transition: all 0.2s; white-space: nowrap; }
+        .btn:hover { background: #00e0a8; box-shadow: 0 4px 15px rgba(0,200,150,0.3); }
+
+        .error-box { background: rgba(255,107,107,0.1); border: 1px solid rgba(255,107,107,0.3); color: #ff6b6b; padding: 12px 16px; border-radius: 8px; margin-bottom: 20px; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+
+        /* SUMMARY */
+        .summary { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; margin-bottom: 28px; }
+        .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 20px; }
+        .stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+        .stat-value { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; color: var(--green); }
+
+        /* TABS */
+        .tabs { display: flex; gap: 8px; margin-bottom: 24px; }
+        .tab-btn { padding: 10px 24px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; color: var(--muted); font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.2s; }
+        .tab-btn.active { color: var(--green); border-color: var(--green); background: rgba(0,200,150,0.05); }
+        .tab-btn:hover { color: var(--text); background: var(--border); }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        /* TABLE SECTION */
+        .section { background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 28px; }
+        .section-header { padding: 20px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+        .section-title { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .section-count { font-size: 12px; color: var(--muted); background: var(--border); padding: 3px 10px; border-radius: 20px; }
+        .date-range-label { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; background: rgba(0,200,150,0.08); border: 1px solid rgba(0,200,150,0.2); border-radius: 20px; font-size: 12px; color: var(--green); }
+
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        th { padding: 12px 20px; text-align: left; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; background: var(--card2); white-space: nowrap; }
+        td { padding: 14px 20px; border-top: 1px solid var(--border); vertical-align: middle; }
+        tr:hover td { background: rgba(255,255,255,0.02); }
+
+        .credit-tag { font-size: 12px; color: var(--green); font-weight: 700; background: rgba(0,200,150,0.1); padding: 3px 9px; border-radius: 4px; }
+        .debit-tag  { font-size: 12px; color: var(--red);   font-weight: 700; background: rgba(255,107,107,0.1); padding: 3px 9px; border-radius: 4px; }
+        .action-tag { font-size: 12px; color: var(--yellow); font-weight: 700; background: rgba(255,209,102,0.1); padding: 3px 9px; border-radius: 4px; }
+        .id-cell    { color: var(--muted); font-size: 12px; font-family: monospace; }
+        .user-cell  { color: var(--blue); font-weight: 500; }
+        .amount-credit { color: var(--green); font-weight: 700; }
+        .amount-debit  { color: var(--red);   font-weight: 700; }
+
+        .export-btn { padding: 8px 16px; background: rgba(0,200,150,0.1); border: 1px solid rgba(0,200,150,0.3); border-radius: 8px; color: var(--green); font-family: 'Syne', sans-serif; font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px; }
+        .export-btn:hover { background: rgba(0,200,150,0.2); }
+
+        .empty-state { padding: 60px 24px; text-align: center; }
+        .empty-icon  { font-size: 48px; margin-bottom: 16px; opacity: 0.4; }
+        .empty-text  { color: var(--muted); font-size: 15px; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-logo"><div class="nav-dot"></div>Carbon Trade</div>
+        <div class="nav-links">
+            <a href="/dashboard">Dashboard</a>
+            <a href="/market">Marketplace</a>
+            <a href="/projects">Projects</a>
+            <a href="/admin">Admin</a>
+            <a href="/report" class="active">Reports</a>
+            <a href="/logout" class="logout">Logout</a>
+        </div>
+    </nav>
+
+    <div class="main">
+        <div class="page-header">
+            <h1>Reports</h1>
+            <p>View transactions and audit logs by date range</p>
+        </div>
+
+        <!-- FILTER -->
+        <div class="filter-card">
+            <div class="filter-title">📅 Select Date Range & Report Type</div>
+            {% if error %}
+            <div class="error-box">⚠ {{ error }}</div>
+            {% endif %}
+            <form method="POST">
+                <div class="filter-row">
+                    <div class="field">
+                        <label>From Date</label>
+                        <input type="date" name="from_date" value="{{ from_date }}" required>
+                    </div>
+                    <div class="field">
+                        <label>To Date</label>
+                        <input type="date" name="to_date" value="{{ to_date }}" required>
+                    </div>
+                    <div class="field">
+                        <label>Report Type</label>
+                        <select name="report_type">
+                            <option value="both"         {% if report_type == 'both' %}selected{% endif %}>Both</option>
+                            <option value="transactions" {% if report_type == 'transactions' %}selected{% endif %}>Transactions Only</option>
+                            <option value="audit"        {% if report_type == 'audit' %}selected{% endif %}>Audit Log Only</option>
+                        </select>
+                    </div>
+                    <button class="btn" type="submit">GENERATE →</button>
+                </div>
+            </form>
+        </div>
+
+        {% if transactions or audit_logs %}
+
+        <!-- SUMMARY STATS -->
+        <div class="summary">
+            <div class="stat-card">
+                <div class="stat-label">Transactions</div>
+                <div class="stat-value">{{ transactions | length if transactions else 0 }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Total Debits</div>
+                <div class="stat-value" style="color:var(--red);">
+                    ${{ "%.0f"|format((transactions | selectattr('type','equalto','debit') | sum(attribute='amount')) if transactions else 0) }}
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Total Credits</div>
+                <div class="stat-value">
+                    ${{ "%.0f"|format((transactions | selectattr('type','equalto','credit') | sum(attribute='amount')) if transactions else 0) }}
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Audit Logs</div>
+                <div class="stat-value" style="color:var(--yellow);">{{ audit_logs | length if audit_logs else 0 }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Date Range</div>
+                <div class="stat-value" style="font-size:13px; line-height:1.6;">{{ from_date }}<br>→ {{ to_date }}</div>
+            </div>
+        </div>
+
+        <!-- TABS (only show if both exist) -->
+        {% if transactions and audit_logs %}
+        <div class="tabs">
+            <button class="tab-btn active" onclick="showTab('transactions', this)">💳 Transactions ({{ transactions | length }})</button>
+            <button class="tab-btn"        onclick="showTab('audit', this)">📋 Audit Log ({{ audit_logs | length }})</button>
+        </div>
+        {% endif %}
+
+        <!-- TRANSACTIONS TABLE -->
+        {% if transactions %}
+        <div class="tab-content active" id="tab-transactions">
+            <div class="section">
+                <div class="section-header">
+                    <div class="section-title">
+                        💳 Transaction Results
+                        <span class="date-range-label">📅 {{ from_date }} → {{ to_date }}</span>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:12px;">
+                        <div class="section-count">{{ transactions | length }} records</div>
+                        <form method="POST" action="/export_csv" style="margin:0;">
+                            <input type="hidden" name="from_date" value="{{ from_date }}">
+                            <input type="hidden" name="to_date"   value="{{ to_date }}">
+                            <input type="hidden" name="export_type" value="transactions">
+                            <button type="submit" class="export-btn">⬇ Export CSV</button>
+                        </form>
+                    </div>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date & Time</th>
+                            <th>Trans ID</th>
+                            <th>Username</th>
+                            <th>Type</th>
+                            <th>Amount</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for txn in transactions %}
+                        <tr>
+                            <td>{{ txn.trans_date }}</td>
+                            <td class="id-cell">#{{ txn.trans_id }}</td>
+                            <td class="user-cell">{{ txn.username }}</td>
+                            <td>
+                                {% if txn.type == 'credit' %}
+                                    <span class="credit-tag">▲ CREDIT</span>
+                                {% else %}
+                                    <span class="debit-tag">▼ DEBIT</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="{{ 'amount-credit' if txn.type == 'credit' else 'amount-debit' }}">
+                                    {{ '+' if txn.type == 'credit' else '-' }}${{ "%.2f"|format(txn.amount) }}
+                                </span>
+                            </td>
+                            <td style="color:var(--muted);">{{ txn.description }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- AUDIT LOG TABLE -->
+        {% if audit_logs %}
+        <div class="tab-content {% if not transactions %}active{% endif %}" id="tab-audit">
+            <div class="section">
+                <div class="section-header">
+                    <div class="section-title">
+                        📋 Audit Log Results
+                        <span class="date-range-label">📅 {{ from_date }} → {{ to_date }}</span>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:12px;">
+                        <div class="section-count">{{ audit_logs | length }} records</div>
+                        <form method="POST" action="/export_csv" style="margin:0;">
+                            <input type="hidden" name="from_date" value="{{ from_date }}">
+                            <input type="hidden" name="to_date"   value="{{ to_date }}">
+                            <input type="hidden" name="export_type" value="audit">
+                            <button type="submit" class="export-btn">⬇ Export CSV</button>
+                        </form>
+                    </div>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date & Time</th>
+                            <th>Log ID</th>
+                            <th>Username</th>
+                            <th>Action</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in audit_logs %}
+                        <tr>
+                            <td>{{ log.logged_at }}</td>
+                            <td class="id-cell">#{{ log.log_id }}</td>
+                            <td class="user-cell">{{ log.username }}</td>
+                            <td><span class="action-tag">{{ log.action }}</span></td>
+                            <td style="color:var(--muted);">{{ log.description }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+
+        {% elif from_date %}
+        <div class="section">
+            <div class="empty-state">
+                <div class="empty-icon">📭</div>
+                <div class="empty-text">No records found between {{ from_date }} and {{ to_date }}</div>
+            </div>
+        </div>
+        {% else %}
+        <div class="section">
+            <div class="empty-state">
+                <div class="empty-icon">📊</div>
+                <div class="empty-text">Select a date range above and click Generate to see the report</div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <script>
+        function showTab(name, btn) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById('tab-' + name).classList.add('active');
+            btn.classList.add('active');
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Marketplace — Carbon Trade</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --green: #00c896;
+            --dark: #0a0f0d;
+            --card: #111a15;
+            --card2: #0d1610;
+            --border: #1e2e24;
+            --text: #e8f5ee;
+            --muted: #5a7a65;
+            --red: #ff6b6b;
+            --yellow: #ffd166;
+            --blue: #74b9ff;
+        }
+
+        body { font-family: 'DM Sans', sans-serif; background: var(--dark); color: var(--text); }
+
+        .navbar {
+            background: var(--card); border-bottom: 1px solid var(--border);
+            padding: 0 32px; display: flex; align-items: center;
+            justify-content: space-between; height: 64px;
+            position: sticky; top: 0; z-index: 100;
+        }
+
+        .nav-logo {
+            font-family: 'Syne', sans-serif; font-weight: 800; font-size: 18px;
+            color: var(--green); display: flex; align-items: center; gap: 8px;
+        }
+
+        .nav-dot { width: 8px; height: 8px; background: var(--green); border-radius: 50%; animation: pulse 2s infinite; }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(1.6); }
+        }
+
+        .nav-links { display: flex; align-items: center; gap: 4px; }
+        .nav-links a { color: var(--muted); text-decoration: none; font-size: 14px; padding: 8px 16px; border-radius: 6px; transition: all 0.2s; }
+        .nav-links a:hover, .nav-links a.active { color: var(--text); background: var(--border); }
+        .nav-links a.logout { color: var(--red); border: 1px solid rgba(255,107,107,0.2); }
+
+        .main { padding: 32px; max-width: 1200px; margin: auto; }
+
+        .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 32px; }
+
+        .page-header h1 { font-family: 'Syne', sans-serif; font-size: 32px; font-weight: 800; }
+        .market-meta { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+        .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+
+        .card {
+            background: var(--card); border: 1px solid var(--border);
+            border-radius: 14px; overflow: hidden; transition: all 0.3s;
+        }
+
+        .card:hover { border-color: var(--green); transform: translateY(-4px); box-shadow: 0 20px 40px rgba(0,0,0,0.4); }
+
+        .card-top { padding: 20px 20px 16px; border-bottom: 1px solid var(--border); }
+
+        .card-type {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 4px 12px; border-radius: 20px; font-size: 11px;
+            font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px;
+        }
+
+        .reforestation { background: rgba(0,200,150,0.15); color: var(--green); }
+        .solar         { background: rgba(255,209,102,0.15); color: var(--yellow); }
+        .wind          { background: rgba(116,185,255,0.15); color: var(--blue); }
+        .methane       { background: rgba(255,107,107,0.15); color: var(--red); }
+        .ocean         { background: rgba(116,185,255,0.15); color: var(--blue); }
+
+        .card-name { font-family: 'Syne', sans-serif; font-size: 17px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+        .card-meta { font-size: 13px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+        .card-bottom { padding: 16px 20px; }
+
+        .price-row { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 14px; }
+
+        .price { font-family: 'Syne', sans-serif; font-size: 26px; font-weight: 800; color: var(--green); }
+        .price-label { font-size: 12px; color: var(--muted); }
+        .qty { font-size: 13px; color: var(--muted); text-align: right; }
+        .qty span { color: var(--text); font-weight: 600; }
+
+        .buy-row { display: flex; gap: 8px; }
+
+        .qty-input {
+            flex: 1; padding: 10px 14px;
+            background: var(--dark); border: 1px solid var(--border);
+            border-radius: 8px; color: var(--text);
+            font-family: 'DM Sans', sans-serif; font-size: 14px;
+            outline: none; transition: border-color 0.2s;
+        }
+
+        .qty-input:focus { border-color: var(--green); }
+
+        .buy-btn {
+            padding: 10px 18px; background: var(--green); color: var(--dark);
+            border: none; border-radius: 8px;
+            font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700;
+            cursor: pointer; transition: all 0.2s; white-space: nowrap;
+        }
+
+        .buy-btn:hover { background: #00e0a8; box-shadow: 0 4px 15px rgba(0,200,150,0.3); }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-logo"><div class="nav-dot"></div>Carbon Trade</div>
+        <div class="nav-links">
+            <a href="/dashboard">Dashboard</a>
+            <a href="/market" class="active">Marketplace</a>
+            <a href="/projects">Projects</a>
+            <a href="/sell">Sell Credits</a>
+            <a href="/logout" class="logout">Logout</a>
+        </div>
+    </nav>
+
+    <div class="main">
+        <div class="page-header">
+            <div>
+                <h1>Marketplace</h1>
+                <div class="market-meta">{{ listings | length }} listings available</div>
+            </div>
+        </div>
+
+        <div class="grid">
+            {% for l in listings %}
+            <div class="card">
+                <div class="card-top">
+                    <div class="card-type {{ l.project_type }}">
+                        {% if l.project_type == 'reforestation' %}🌳
+                        {% elif l.project_type == 'solar' %}☀️
+                        {% elif l.project_type == 'wind' %}💨
+                        {% elif l.project_type == 'ocean' %}🌊
+                        {% elif l.project_type == 'methane' %}⚡
+                        {% endif %}
+                        {{ l.project_type }}
+                    </div>
+                    <div class="card-name">{{ l.proj_name }}</div>
+                    <div class="card-meta">
+                        <span>📍 {{ l.country }}</span>
+                        <span>👤 {{ l.seller }}</span>
+                    </div>
+                </div>
+                <div class="card-bottom">
+                    <div class="price-row">
+                        <div>
+                            <div class="price">${{ l.price }}</div>
+                            <div class="price-label">per credit</div>
+                        </div>
+                        <div class="qty"><span>{{ l.quantity }}</span><br>available</div>
+                    </div>
+                    <form method="POST" action="/checkout/{{ l.credit_id }}">
+                        <div class="buy-row">
+                            <input class="qty-input" type="number" name="quantity"
+                                   placeholder="Qty" min="1" max="{{ l.quantity }}" required>
+                            <button class="buy-btn" type="submit">BUY →</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</body>
+</html>

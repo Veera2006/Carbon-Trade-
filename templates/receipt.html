@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Receipt — Carbon Trade</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --green: #00c896; --dark: #0a0f0d; --card: #111a15; --border: #1e2e24; --text: #e8f5ee; --muted: #5a7a65; --red: #ff6b6b; }
+        body { font-family: 'DM Sans', sans-serif; background: var(--dark); color: var(--text); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 40px; }
+
+        .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 48px; width: 100%; max-width: 480px; text-align: center; position: relative; overflow: hidden; }
+        .card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--green); }
+
+        .icon { width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 36px; margin: 0 auto 24px; animation: pop 0.4s ease; }
+        .icon-success { background: rgba(0,200,150,0.1); border: 2px solid rgba(0,200,150,0.3); }
+        .icon-error { background: rgba(255,107,107,0.1); border: 2px solid rgba(255,107,107,0.3); }
+
+        @keyframes pop { 0% { transform: scale(0); opacity: 0; } 80% { transform: scale(1.1); } 100% { transform: scale(1); opacity: 1; } }
+
+        h2 { font-family: 'Syne', sans-serif; font-size: 26px; font-weight: 800; margin-bottom: 8px; }
+        .sub { color: var(--muted); font-size: 14px; margin-bottom: 28px; line-height: 1.6; }
+
+        .txn-id { background: rgba(0,200,150,0.06); border: 1px solid rgba(0,200,150,0.15); border-radius: 8px; padding: 10px 16px; font-family: monospace; font-size: 13px; color: var(--green); margin-bottom: 24px; letter-spacing: 1px; }
+
+        .receipt-box { background: #0d1610; border: 1px solid var(--border); border-radius: 10px; padding: 20px; margin-bottom: 28px; text-align: left; }
+        .receipt-row { display: flex; justify-content: space-between; font-size: 13px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+        .receipt-row:last-child { border-bottom: none; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 15px; padding-top: 12px; }
+        .receipt-row .label { color: var(--muted); }
+        .receipt-row .value { color: var(--text); font-weight: 600; }
+        .receipt-row:last-child .value { color: var(--green); }
+
+        .steps { display: flex; align-items: center; gap: 0; margin-bottom: 28px; }
+        .step { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+        .step-num { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 11px; background: var(--green); color: var(--dark); }
+        .step-label { color: var(--green); font-weight: 600; }
+        .step-line { flex: 1; height: 1px; background: var(--green); margin: 0 8px; }
+
+        .btn-row { display: flex; gap: 10px; }
+        .btn { flex: 1; padding: 13px; border-radius: 8px; font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700; text-decoration: none; text-align: center; transition: all 0.2s; cursor: pointer; border: none; }
+        .btn-primary { background: var(--green); color: var(--dark); }
+        .btn-primary:hover { background: #00e0a8; }
+        .btn-secondary { background: transparent; border: 1px solid var(--border); color: var(--muted); }
+        .btn-secondary:hover { border-color: var(--text); color: var(--text); }
+
+        .error-text { color: var(--red); background: rgba(255,107,107,0.1); border: 1px solid rgba(255,107,107,0.3); border-radius: 8px; padding: 14px; font-size: 13px; margin-bottom: 24px; }
+    </style>
+</head>
+<body>
+    <div class="card">
+
+        {% if error %}
+            <div class="icon icon-error">❌</div>
+            <h2>Transaction Failed</h2>
+            <p class="sub">Something went wrong. No charges were made.</p>
+            <div class="error-text">{{ error }}</div>
+            <div class="btn-row">
+                <a href="/market" class="btn btn-primary">Back to Market</a>
+                <a href="/dashboard" class="btn btn-secondary">Dashboard</a>
+            </div>
+
+        {% elif listed %}
+            <!-- Steps complete for sell -->
+            <div class="steps">
+                <div class="step"><div class="step-num">✓</div><div class="step-label">Select</div></div>
+                <div class="step-line"></div>
+                <div class="step"><div class="step-num">✓</div><div class="step-label">Review</div></div>
+                <div class="step-line"></div>
+                <div class="step"><div class="step-num">✓</div><div class="step-label">Confirm</div></div>
+                <div class="step-line"></div>
+                <div class="step"><div class="step-num">✓</div><div class="step-label">Listed!</div></div>
+            </div>
+            <div class="icon icon-success">🌿</div>
+            <h2>Credit Listed!</h2>
+            <p class="sub">Your credit has been listed on the marketplace successfully.</p>
+            <div class="txn-id">{{ transaction_id }}</div>
+            <div class="receipt-box">
+                <div class="receipt-row">
+                    <span class="label">Credit ID</span>
+                    <span class="value">#{{ credit_id }}</span>
+                </div>
+                <div class="receipt-row">
+                    <span class="label">Asking Price</span>
+                    <span class="value">${{ new_price }} per credit</span>
+                </div>
+                <div class="receipt-row">
+                    <span class="label">Status</span>
+                    <span class="value" style="color:var(--green)">Live on Marketplace ✓</span>
+                </div>
+            </div>
+            <div class="btn-row">
+                <a href="/market" class="btn btn-primary">View Marketplace</a>
+                <a href="/dashboard" class="btn btn-secondary">Dashboard</a>
+            </div>
+
+        {% else %}
+            <!-- Steps complete for buy -->
+            <div class="steps">
+                <div class="step"><div class="step-num">✓</div><div class="step-label">Select</div></div>
+                <div class="step-line"></div>
+                <div class="step"><div class="step-num">✓</div><div class="step-label">Review</div></div>
+                <div class="step-line"></div>
+                <div class="step"><div class="step-num">✓</div><div class="step-label">Confirm</div></div>
+                <div class="step-line"></div>
+                <div class="step"><div class="step-num">✓</div><div class="step-label">Done!</div></div>
+            </div>
+            <div class="icon icon-success">✅</div>
+            <h2>Purchase Successful!</h2>
+            <p class="sub">Your carbon credits have been added to your portfolio.</p>
+            <div class="txn-id">{{ transaction_id }}</div>
+            <div class="receipt-box">
+                <div class="receipt-row">
+                    <span class="label">Project</span>
+                    <span class="value">{{ credit.proj_name }}</span>
+                </div>
+                <div class="receipt-row">
+                    <span class="label">Quantity</span>
+                    <span class="value">{{ quantity }} credits</span>
+                </div>
+                <div class="receipt-row">
+                    <span class="label">Price per Credit</span>
+                    <span class="value">${{ credit.price }}</span>
+                </div>
+                <div class="receipt-row">
+                    <span class="label">New Balance</span>
+                    <span class="value">${{ new_balance }}</span>
+                </div>
+                <div class="receipt-row">
+                    <span class="label">Total Paid</span>
+                    <span class="value">${{ total }}</span>
+                </div>
+            </div>
+            <div class="btn-row">
+                <a href="/dashboard" class="btn btn-primary">View Portfolio</a>
+                <a href="/market" class="btn btn-secondary">Buy More</a>
+            </div>
+        {% endif %}
+
+    </div>
+</body>
+</html>

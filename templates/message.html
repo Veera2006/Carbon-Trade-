@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Message</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f0f4f0;
+               display: flex; justify-content: center;
+               align-items: center; height: 100vh; }
+        .card { background: white; padding: 40px; border-radius: 12px;
+                box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+                text-align: center; width: 380px; }
+        h2 { color: #2d6a4f; margin-bottom: 16px; }
+        p { color: #555; margin-bottom: 24px; font-size: 15px; }
+        a { display: inline-block; padding: 10px 24px;
+            background: #2d6a4f; color: white;
+            border-radius: 8px; text-decoration: none; }
+        a:hover { background: #1b4332; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>🌱 Carbon Trade</h2>
+        <p>{{ message }}</p>
+        <a href="/dashboard">Go to Dashboard</a>
+    </div>
+</body>
+</html>

@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Panel — Carbon Trade</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --green: #00c896;
+            --dark: #0a0f0d;
+            --card: #111a15;
+            --card2: #0d1610;
+            --border: #1e2e24;
+            --text: #e8f5ee;
+            --muted: #5a7a65;
+            --red: #ff6b6b;
+            --yellow: #ffd166;
+            --blue: #74b9ff;
+        }
+
+        body { font-family: 'DM Sans', sans-serif; background: var(--dark); color: var(--text); }
+
+        .navbar {
+            background: var(--card); border-bottom: 1px solid var(--border);
+            padding: 0 32px; display: flex; align-items: center;
+            justify-content: space-between; height: 64px;
+            position: sticky; top: 0; z-index: 100;
+        }
+
+        .nav-logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 18px; color: var(--green); display: flex; align-items: center; gap: 8px; }
+        .nav-dot { width: 8px; height: 8px; background: var(--green); border-radius: 50%; animation: pulse 2s infinite; }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(1.6); }
+        }
+
+        .nav-links { display: flex; align-items: center; gap: 4px; }
+        .nav-links a { color: var(--muted); text-decoration: none; font-size: 14px; padding: 8px 16px; border-radius: 6px; transition: all 0.2s; }
+        .nav-links a:hover, .nav-links a.active { color: var(--text); background: var(--border); }
+        .nav-links a.logout { color: var(--red); border: 1px solid rgba(255,107,107,0.2); }
+        .nav-links a.logout:hover { background: rgba(255,107,107,0.1); }
+
+        .main { padding: 32px; max-width: 1300px; margin: auto; }
+
+        .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 32px; }
+        .page-header h1 { font-family: 'Syne', sans-serif; font-size: 32px; font-weight: 800; }
+        .admin-badge { padding: 6px 16px; background: rgba(255,107,107,0.1); border: 1px solid rgba(255,107,107,0.3); border-radius: 20px; font-size: 13px; color: var(--red); }
+
+        .action-bar { display: flex; gap: 12px; margin-bottom: 28px; flex-wrap: wrap; }
+
+        .action-btn {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 11px 22px; border-radius: 10px;
+            font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700;
+            text-decoration: none; transition: all 0.2s; border: 1px solid;
+        }
+
+        .btn-red { background: rgba(255,107,107,0.1); border-color: rgba(255,107,107,0.3); color: var(--red); }
+        .btn-red:hover { background: rgba(255,107,107,0.2); }
+
+        .btn-blue { background: rgba(116,185,255,0.1); border-color: rgba(116,185,255,0.3); color: var(--blue); }
+        .btn-blue:hover { background: rgba(116,185,255,0.2); }
+
+        .btn-green { background: rgba(0,200,150,0.1); border-color: rgba(0,200,150,0.3); color: var(--green); }
+        .btn-green:hover { background: rgba(0,200,150,0.2); }
+
+        .section { background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 24px; }
+
+        .section-header { padding: 20px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+        .section-title { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; }
+        .section-count { font-size: 12px; color: var(--muted); background: var(--border); padding: 3px 10px; border-radius: 20px; }
+
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        th { padding: 12px 24px; text-align: left; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; background: var(--card2); font-weight: 500; }
+        td { padding: 14px 24px; border-top: 1px solid var(--border); }
+        tr:hover td { background: rgba(255,255,255,0.02); }
+
+        .badge { padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+
+        .compliant     { background: rgba(0,200,150,0.15); color: var(--green); border: 1px solid rgba(0,200,150,0.3); }
+        .non-compliant { background: rgba(255,107,107,0.15); color: var(--red); border: 1px solid rgba(255,107,107,0.3); }
+        .buyer    { background: rgba(116,185,255,0.15); color: var(--blue); }
+        .seller   { background: rgba(0,200,150,0.15); color: var(--green); }
+        .admin    { background: rgba(255,107,107,0.15); color: var(--red); }
+        .verifier { background: rgba(255,209,102,0.15); color: var(--yellow); }
+        .active   { background: rgba(0,200,150,0.15); color: var(--green); border: 1px solid rgba(0,200,150,0.3); }
+        .pending  { background: rgba(255,209,102,0.15); color: var(--yellow); border: 1px solid rgba(255,209,102,0.3); }
+        .rejected { background: rgba(255,107,107,0.15); color: var(--red); border: 1px solid rgba(255,107,107,0.3); }
+        .completed { background: rgba(116,185,255,0.15); color: var(--blue); border: 1px solid rgba(116,185,255,0.3); }
+
+        .surplus-pos { color: var(--green); font-weight: 600; }
+        .surplus-neg { color: var(--red); font-weight: 600; }
+        .action-tag { font-size: 11px; font-family: monospace; color: var(--green); background: rgba(0,200,150,0.1); padding: 2px 8px; border-radius: 4px; }
+
+        .approve-btn {
+            padding: 5px 12px; background: var(--green); color: var(--dark);
+            border: none; border-radius: 6px; font-family: 'Syne', sans-serif;
+            font-size: 11px; font-weight: 700; cursor: pointer;
+            text-decoration: none; margin-right: 6px; transition: all 0.2s;
+            display: inline-block;
+        }
+        .approve-btn:hover { background: #00e0a8; }
+
+        .reject-btn {
+            padding: 5px 12px; background: rgba(255,107,107,0.15); color: var(--red);
+            border: 1px solid rgba(255,107,107,0.3); border-radius: 6px;
+            font-family: 'Syne', sans-serif; font-size: 11px; font-weight: 700;
+            cursor: pointer; text-decoration: none; transition: all 0.2s;
+            display: inline-block;
+        }
+        .reject-btn:hover { background: rgba(255,107,107,0.3); }
+
+        .tabs { display: flex; gap: 4px; padding: 16px 24px 0; border-bottom: 1px solid var(--border); }
+        .tab {
+            padding: 10px 20px; font-size: 13px; color: var(--muted);
+            cursor: pointer; border-bottom: 2px solid transparent;
+            transition: all 0.2s; font-family: 'Syne', sans-serif; font-weight: 700;
+        }
+        .tab.active { color: var(--green); border-bottom-color: var(--green); }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-logo"><div class="nav-dot"></div>Carbon Trade</div>
+        <div class="nav-links">
+            <a href="/dashboard">Dashboard</a>
+            <a href="/market">Marketplace</a>
+            <a href="/projects">Projects</a>
+            <a href="/analytics">Analytics</a>
+            <a href="/admin" class="active">Admin</a>
+            <a href="/logout" class="logout">Logout</a>
+        </div>
+    </nav>
+
+    <div class="main">
+        <div class="page-header">
+            <h1>Admin Panel</h1>
+            <div class="admin-badge">⚡ Admin Access</div>
+        </div>
+
+        <div class="action-bar">
+            <a href="/expire_credits" class="action-btn btn-red">⏳ Run Credit Expiry Cursor</a>
+            <a href="/report" class="action-btn btn-blue">📊 Generate Report</a>
+            <a href="/analytics" class="action-btn btn-green">📈 Analytics</a>
+        </div>
+
+       <!-- PROJECTS WITH VERIFICATION + APPROVE / REJECT -->
+<div class="section">
+    <div class="section-header">
+        <div class="section-title">🌿 Project Management & Verification</div>
+        <div class="section-count">{{ projects | length }} projects</div>
+    </div>
+
+    <!-- Pending projects highlighted at top -->
+    {% set pending_projects = projects | selectattr('status', 'equalto', 'pending') | list %}
+    {% if pending_projects %}
+    <div style="padding: 16px 24px; background: rgba(255,209,102,0.05); border-bottom: 1px solid rgba(255,209,102,0.2);">
+        <div style="font-size: 12px; color: var(--yellow); font-family: 'Syne', sans-serif; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 12px;">
+            ⚠ {{ pending_projects | length }} project(s) awaiting approval
+        </div>
+        {% for p in pending_projects %}
+        <div style="background: var(--card2); border: 1px solid rgba(255,209,102,0.25); border-radius: 10px; padding: 18px 20px; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+            <div style="display: flex; flex-direction: column; gap: 4px;">
+                <div style="font-family: 'Syne', sans-serif; font-weight: 700; font-size: 15px;">
+                    {{ p.proj_name }}
+                    <span style="font-size: 11px; color: var(--muted); font-weight: 400; margin-left: 8px;">#{{ p.proj_id }}</span>
+                </div>
+                <div style="display: flex; gap: 16px; font-size: 13px; color: var(--muted);">
+                    <span>📍 {{ p.country }}</span>
+                    <span>🌱 {{ p.type }}</span>
+                    <span>🏢 {{ p.company_name or '—' }}</span>
+                </div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 4px; align-items: flex-end;">
+                {% if p.verifier_name %}
+                <div style="font-size: 12px; color: var(--green); background: rgba(0,200,150,0.1); padding: 3px 10px; border-radius: 20px; border: 1px solid rgba(0,200,150,0.2);">
+                    ✔ Verified by {{ p.verifier_name }}
+                    {% if p.verified_on %} on {{ p.verified_on }}{% endif %}
+                </div>
+                {% else %}
+                <div style="font-size: 12px; color: var(--yellow); background: rgba(255,209,102,0.1); padding: 3px 10px; border-radius: 20px; border: 1px solid rgba(255,209,102,0.2);">
+                    ⚠ No verifier assigned yet
+                </div>
+                {% endif %}
+                <div style="display: flex; gap: 8px; margin-top: 4px;">
+                    <a href="/verify/{{ p.proj_id }}" class="approve-btn">✓ Verify & Approve</a>
+                    <a href="/reject/{{ p.proj_id }}"  class="reject-btn">✗ Reject</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- All projects table -->
+    <table>
+        <tr>
+            <th>ID</th>
+            <th>Project Name</th>
+            <th>Type</th>
+            <th>Country</th>
+            <th>Company</th>
+            <th>Verifier</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+        {% for p in projects %}
+        <tr>
+            <td>#{{ p.proj_id }}</td>
+            <td>{{ p.proj_name }}</td>
+            <td>{{ p.type }}</td>
+            <td>{{ p.country }}</td>
+            <td style="font-size:13px; color:var(--muted)">{{ p.company_name or '—' }}</td>
+            <td style="font-size:13px;">
+                {% if p.verifier_name %}
+                    <span style="color:var(--green)">✔ {{ p.verifier_name }}</span>
+                {% else %}
+                    <span style="color:var(--muted)">Not assigned</span>
+                {% endif %}
+            </td>
+            <td>
+                <span class="badge {{ p.status }}">{{ p.status }}</span>
+            </td>
+            <td>
+                {% if p.status == 'pending' %}
+                    <a href="/verify/{{ p.proj_id }}" class="approve-btn">✓ Verify & Approve</a>
+                    <a href="/reject/{{ p.proj_id }}"  class="reject-btn">✗ Reject</a>
+                {% else %}
+                    <span style="color:var(--muted); font-size:13px">—</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+        <!-- LEADERBOARD -->
+        <div class="section">
+            <div class="section-header"><div class="section-title">🏆 Leaderboard</div></div>
+            <table>
+                <tr><th>Rank</th><th>Username</th><th>Total Trades</th><th>Total Volume</th><th>Credits Held</th></tr>
+                {% for l in leaderboard %}
+                <tr>
+                    <td>{% if loop.index == 1 %}🥇{% elif loop.index == 2 %}🥈{% elif loop.index == 3 %}🥉{% else %}#{{ loop.index }}{% endif %}</td>
+                    <td>{{ l.username }}</td>
+                    <td>{{ l.total_trades }}</td>
+                    <td>${{ "%.2f"|format(l.total_volume) }}</td>
+                    <td>{{ l.credits_held }}</td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+
+        <!-- ALL USERS -->
+        <div class="section">
+            <div class="section-header">
+                <div class="section-title">All Users</div>
+                <div class="section-count">{{ users | length }} users</div>
+            </div>
+            <table>
+                <tr><th>ID</th><th>Username</th><th>Email</th><th>Role</th><th>Balance</th><th>Joined</th></tr>
+                {% for u in users %}
+                <tr>
+                    <td>#{{ u.user_id }}</td>
+                    <td>{{ u.username }}</td>
+                    <td>{{ u.email }}</td>
+                    <td><span class="badge {{ u.role }}">{{ u.role }}</span></td>
+                    <td>${{ "%.2f"|format(u.balance) }}</td>
+                    <td>{{ u.created_at }}</td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+
+        <!-- AUDIT LOG -->
+        <div class="section">
+            <div class="section-header">
+                <div class="section-title">Audit Log</div>
+                <div class="section-count">{{ logs | length }} entries</div>
+            </div>
+            <table>
+                <tr><th>Time</th><th>User ID</th><th>Action</th><th>Description</th></tr>
+                {% for l in logs %}
+                <tr>
+                    <td>{{ l.logged_at }}</td>
+                    <td>{% if l.user_id %}#{{ l.user_id }}{% else %}—{% endif %}</td>
+                    <td><span class="action-tag">{{ l.action }}</span></td>
+                    <td>{{ l.description }}</td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+    </div>
+</body>
+</html>

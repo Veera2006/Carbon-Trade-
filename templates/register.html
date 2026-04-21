@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Create Account — Carbon Trade</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --green: #00c896;
+            --dark: #0a0f0d;
+            --card: #111a15;
+            --border: #1e2e24;
+            --text: #e8f5ee;
+            --muted: #5a7a65;
+            --red: #ff6b6b;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--dark); color: var(--text);
+            min-height: 100vh; display: flex;
+            justify-content: center; align-items: center;
+            padding: 40px 20px;
+        }
+
+        .wrapper { width: 100%; max-width: 520px; }
+
+        .logo {
+            font-family: 'Syne', sans-serif;
+            font-size: 15px; font-weight: 700;
+            color: var(--green); letter-spacing: 4px;
+            text-transform: uppercase;
+            display: flex; align-items: center; gap: 10px;
+            margin-bottom: 32px; justify-content: center;
+        }
+
+        .logo-dot {
+            width: 8px; height: 8px;
+            background: var(--green); border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.5); }
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px; padding: 40px;
+        }
+
+        .card-title {
+            font-family: 'Syne', sans-serif;
+            font-size: 26px; font-weight: 800;
+            margin-bottom: 6px;
+        }
+
+        .card-sub { font-size: 14px; color: var(--muted); margin-bottom: 32px; }
+
+        .divider {
+            font-size: 11px; color: var(--muted);
+            text-transform: uppercase; letter-spacing: 2px;
+            margin: 24px 0 16px;
+            display: flex; align-items: center; gap: 12px;
+        }
+
+        .divider::before, .divider::after {
+            content: ''; flex: 1;
+            height: 1px; background: var(--border);
+        }
+
+        .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+        .field { margin-bottom: 18px; }
+
+        label {
+            font-size: 12px; color: var(--muted);
+            text-transform: uppercase; letter-spacing: 1px;
+            display: block; margin-bottom: 8px;
+        }
+
+        input, select {
+            width: 100%; padding: 13px 16px;
+            background: var(--dark); border: 1px solid var(--border);
+            border-radius: 8px; color: var(--text);
+            font-family: 'DM Sans', sans-serif; font-size: 14px;
+            outline: none; transition: border-color 0.2s;
+        }
+
+        input:focus, select:focus { border-color: var(--green); }
+        input::placeholder { color: #2a3f30; }
+
+        select option { background: var(--dark); }
+
+        .btn {
+            width: 100%; padding: 15px;
+            background: var(--green); color: var(--dark);
+            border: none; border-radius: 8px;
+            font-family: 'Syne', sans-serif;
+            font-size: 15px; font-weight: 700;
+            cursor: pointer; letter-spacing: 1px;
+            transition: all 0.2s; margin-top: 8px;
+        }
+
+        .btn:hover {
+            background: #00e0a8;
+            transform: translateY(-1px);
+            box-shadow: 0 8px 25px rgba(0,200,150,0.3);
+        }
+
+        .error {
+            background: rgba(255,60,60,0.1);
+            border: 1px solid rgba(255,60,60,0.3);
+            color: var(--red); padding: 12px 16px;
+            border-radius: 8px; margin-bottom: 20px; font-size: 13px;
+        }
+
+        .login-link {
+            text-align: center; margin-top: 24px;
+            font-size: 14px; color: var(--muted);
+        }
+
+        .login-link a { color: var(--green); text-decoration: none; }
+        .login-link a:hover { text-decoration: underline; }
+
+        .role-cards {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .role-card {
+            border: 1px solid var(--border);
+            border-radius: 10px; padding: 14px;
+            cursor: pointer; transition: all 0.2s;
+            text-align: center;
+        }
+
+        .role-card:hover { border-color: var(--green); }
+        .role-card.selected { border-color: var(--green); background: rgba(0,200,150,0.08); }
+
+        .role-card input[type="radio"] { display: none; }
+
+        .role-icon { font-size: 24px; margin-bottom: 6px; }
+
+        .role-name {
+            font-family: 'Syne', sans-serif;
+            font-size: 13px; font-weight: 700;
+        }
+
+        .role-desc { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    </style>
+</head>
+<body>
+    <div class="wrapper">
+        <div class="logo">
+            <div class="logo-dot"></div>
+            Carbon Trade
+        </div>
+
+        <div class="card">
+            <div class="card-title">Create your account</div>
+            <div class="card-sub">Join the carbon credits marketplace</div>
+
+            {% if error %}
+            <div class="error">⚠ {{ error }}</div>
+            {% endif %}
+
+            <form method="POST">
+
+                <div class="divider">Account Type</div>
+
+                <div class="role-cards">
+                    <label class="role-card" id="card-buyer">
+                        <input type="radio" name="role" value="buyer" checked onchange="selectRole(this)">
+                        <div class="role-icon">🛒</div>
+                        <div class="role-name">Buyer</div>
+                        <div class="role-desc">Purchase carbon credits</div>
+                    </label>
+                    <label class="role-card" id="card-seller">
+                        <input type="radio" name="role" value="seller" onchange="selectRole(this)">
+                        <div class="role-icon">🌿</div>
+                        <div class="role-name">Seller</div>
+                        <div class="role-desc">List and sell credits</div>
+                    </label>
+                </div>
+
+                <div class="divider">Login Details</div>
+
+                <div class="row">
+                    <div class="field">
+                        <label>Username</label>
+                        <input type="text" name="username" placeholder="e.g. john123" required minlength="3">
+                    </div>
+                    <div class="field">
+                        <label>Email</label>
+                        <input type="email" name="email" placeholder="you@email.com" required>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="field">
+                        <label>Password</label>
+                        <input type="password" name="password" placeholder="Min 6 characters" required minlength="6">
+                    </div>
+                    <div class="field">
+                        <label>Confirm Password</label>
+                        <input type="password" name="confirm" placeholder="Repeat password" required>
+                    </div>
+                </div>
+
+                <div class="divider">Company Details</div>
+
+                <div class="field">
+                    <label>Company Name</label>
+                    <input type="text" name="company" placeholder="e.g. GreenEnergy Ltd" required>
+                </div>
+
+                <div class="row">
+                    <div class="field">
+                        <label>Country</label>
+                        <input type="text" name="country" placeholder="e.g. India" required>
+                    </div>
+                    <div class="field">
+                        <label>Industry</label>
+                        <select name="industry">
+                            <option value="Energy">Energy</option>
+                            <option value="Forestry">Forestry</option>
+                            <option value="Manufacturing">Manufacturing</option>
+                            <option value="Aviation">Aviation</option>
+                            <option value="Agriculture">Agriculture</option>
+                            <option value="Technology">Technology</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button class="btn" type="submit">CREATE ACCOUNT →</button>
+            </form>
+
+            <div class="login-link">
+                Already have an account? <a href="/">Sign in here</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function selectRole(radio) {
+            document.querySelectorAll('.role-card').forEach(c => c.classList.remove('selected'));
+            radio.closest('.role-card').classList.add('selected');
+        }
+
+        // Set default selected
+        document.querySelector('.role-card').classList.add('selected');
+    </script>
+</body>
+</html>

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Review Order — Carbon Trade</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --green: #00c896; --dark: #0a0f0d; --card: #111a15; --border: #1e2e24; --text: #e8f5ee; --muted: #5a7a65; --red: #ff6b6b; }
+        body { font-family: 'DM Sans', sans-serif; background: var(--dark); color: var(--text); min-height: 100vh; }
+
+        .navbar { background: var(--card); border-bottom: 1px solid var(--border); padding: 0 32px; display: flex; align-items: center; justify-content: space-between; height: 64px; position: sticky; top: 0; z-index: 100; }
+        .nav-logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 18px; color: var(--green); display: flex; align-items: center; gap: 8px; }
+        .nav-dot { width: 8px; height: 8px; background: var(--green); border-radius: 50%; animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(1.6); } }
+
+        .main { padding: 48px 32px; display: flex; justify-content: center; }
+        .wrapper { width: 100%; max-width: 560px; }
+
+        .steps { display: flex; align-items: center; gap: 0; margin-bottom: 40px; }
+        .step { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+        .step-num { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 12px; }
+        .step.done .step-num { background: var(--green); color: var(--dark); }
+        .step.active .step-num { background: var(--green); color: var(--dark); }
+        .step.inactive .step-num { background: var(--border); color: var(--muted); }
+        .step.done .step-label { color: var(--green); }
+        .step.active .step-label { color: var(--text); font-weight: 600; }
+        .step.inactive .step-label { color: var(--muted); }
+        .step-line { flex: 1; height: 1px; background: var(--border); margin: 0 12px; }
+
+        h1 { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 800; margin-bottom: 8px; }
+        .sub { color: var(--muted); font-size: 14px; margin-bottom: 32px; }
+
+        .order-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; margin-bottom: 20px; }
+
+        .order-header { padding: 20px 24px; border-bottom: 1px solid var(--border); background: #0d1610; display: flex; align-items: center; gap: 12px; }
+        .project-badge { padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; text-transform: uppercase; background: rgba(0,200,150,0.15); color: var(--green); }
+        .project-name { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; }
+
+        .order-body { padding: 24px; }
+        .detail-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #0d1610; font-size: 14px; }
+        .detail-row:last-child { border-bottom: none; }
+        .detail-label { color: var(--muted); }
+        .detail-value { font-weight: 600; color: var(--text); }
+
+        .total-card { background: rgba(0,200,150,0.06); border: 1px solid rgba(0,200,150,0.2); border-radius: 12px; padding: 20px 24px; margin-bottom: 20px; }
+        .total-row { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 8px; }
+        .total-row:last-child { margin-bottom: 0; }
+        .total-row.big { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(0,200,150,0.2); }
+        .total-row.big .val { color: var(--green); }
+
+        {% if balance_after < 0 %}
+        .balance-warn { background: rgba(255,107,107,0.1); border: 1px solid rgba(255,107,107,0.3); color: var(--red); padding: 14px 18px; border-radius: 10px; font-size: 13px; margin-bottom: 20px; }
+        {% endif %}
+
+        .balance-ok { background: rgba(0,200,150,0.06); border: 1px solid rgba(0,200,150,0.2); border-radius: 10px; padding: 14px 18px; font-size: 13px; margin-bottom: 20px; color: var(--muted); }
+        .balance-ok span { color: var(--green); font-weight: 700; }
+
+        .checkbox-row { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 20px; font-size: 13px; color: var(--muted); line-height: 1.5; }
+        .checkbox-row input { margin-top: 2px; accent-color: var(--green); width: 16px; height: 16px; cursor: pointer; flex-shrink: 0; }
+
+        .btn-row { display: flex; gap: 12px; }
+        .btn-back { flex: 1; padding: 14px; background: transparent; border: 1px solid var(--border); border-radius: 8px; color: var(--muted); font-family: 'DM Sans', sans-serif; font-size: 14px; cursor: pointer; text-align: center; text-decoration: none; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+        .btn-back:hover { border-color: var(--text); color: var(--text); }
+        .btn-confirm { flex: 2; padding: 14px; background: var(--green); color: var(--dark); border: none; border-radius: 8px; font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; cursor: pointer; letter-spacing: 1px; transition: all 0.2s; }
+        .btn-confirm:hover { background: #00e0a8; box-shadow: 0 8px 25px rgba(0,200,150,0.3); }
+        .btn-confirm:disabled { background: var(--border); color: var(--muted); cursor: not-allowed; box-shadow: none; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-logo"><div class="nav-dot"></div>Carbon Trade</div>
+    </nav>
+
+    <div class="main">
+        <div class="wrapper">
+
+            <!-- Steps -->
+            <div class="steps">
+                <div class="step done"><div class="step-num">✓</div><div class="step-label">Select</div></div>
+                <div class="step-line"></div>
+                <div class="step active"><div class="step-num">2</div><div class="step-label">Review Order</div></div>
+                <div class="step-line"></div>
+                <div class="step inactive"><div class="step-num">3</div><div class="step-label">Confirm</div></div>
+                <div class="step-line"></div>
+                <div class="step inactive"><div class="step-num">4</div><div class="step-label">Receipt</div></div>
+            </div>
+
+            <h1>Review Your Order</h1>
+            <p class="sub">Check the details before confirming your purchase.</p>
+
+            <!-- Credit Details -->
+            <div class="order-card">
+                <div class="order-header">
+                    <div>
+                        <div class="project-badge">{{ credit.project_type }}</div>
+                    </div>
+                    <div class="project-name">{{ credit.proj_name }}</div>
+                </div>
+                <div class="order-body">
+                    <div class="detail-row">
+                        <span class="detail-label">📍 Location</span>
+                        <span class="detail-value">{{ credit.country }}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">👤 Seller</span>
+                        <span class="detail-value">{{ credit.seller }}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">💳 Credit ID</span>
+                        <span class="detail-value">#{{ credit.credit_id }}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">📦 Quantity</span>
+                        <span class="detail-value">{{ quantity }} credits</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">💵 Price per Credit</span>
+                        <span class="detail-value">${{ credit.price }}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">📅 Expires On</span>
+                        <span class="detail-value">{{ credit.expires_on }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Total -->
+            <div class="total-card">
+                <div class="total-row">
+                    <span style="color:var(--muted)">Price per credit</span>
+                    <span>${{ credit.price }}</span>
+                </div>
+                <div class="total-row">
+                    <span style="color:var(--muted)">Quantity</span>
+                    <span>× {{ quantity }}</span>
+                </div>
+                <div class="total-row big">
+                    <span>Total Cost</span>
+                    <span class="val">${{ total }}</span>
+                </div>
+            </div>
+
+            <!-- Balance Check -->
+            {% if balance_after >= 0 %}
+            <div class="balance-ok">
+                Your balance after purchase: <span>${{ balance_after }}</span>
+                (current: ${{ balance }})
+            </div>
+            {% else %}
+            <div class="balance-warn">
+                ⚠ Insufficient balance. You need ${{ total }} but only have ${{ balance }}.
+            </div>
+            {% endif %}
+
+            <!-- Confirm Form -->
+            <form method="POST" action="/buy/{{ credit.credit_id }}" id="confirmForm">
+                <input type="hidden" name="quantity" value="{{ quantity }}">
+                <div class="checkbox-row">
+                    <input type="checkbox" id="agree" onchange="toggleBtn(this)" {% if balance_after < 0 %}disabled{% endif %}>
+                    <label for="agree">I confirm this purchase of <strong>{{ quantity }} credits</strong> from <strong>{{ credit.proj_name }}</strong> for a total of <strong>${{ total }}</strong>. This action cannot be undone.</label>
+                </div>
+                <div class="btn-row">
+                    <a href="/market" class="btn-back">← Back</a>
+                    <button class="btn-confirm" type="submit" id="confirmBtn" disabled>
+                        CONFIRM PURCHASE →
+                    </button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+
+    <script>
+        function toggleBtn(checkbox) {
+            document.getElementById('confirmBtn').disabled = !checkbox.checked;
+        }
+    </script>
+</body>
+</html>

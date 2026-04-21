@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Analytics — Carbon Trade</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --green: #00c896; --dark: #0a0f0d; --card: #111a15;
+            --border: #1e2e24; --text: #e8f5ee; --muted: #5a7a65;
+        }
+        body { font-family: 'DM Sans', sans-serif; background: var(--dark); color: var(--text); min-height: 100vh; padding: 40px; }
+        .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 40px; }
+        .back { color: var(--green); text-decoration: none; font-size: 14px; }
+        h1 { font-family: 'Syne', sans-serif; font-size: 32px; font-weight: 800; margin-top: 8px; }
+        .rank-badge { background: rgba(0,200,150,0.1); border: 1px solid rgba(0,200,150,0.3); padding: 12px 24px; border-radius: 20px; font-family: 'Syne', sans-serif; font-weight: 700; color: var(--green); font-size: 16px; }
+
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 40px; }
+        .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 24px; }
+        .stat-num { font-family: 'Syne', sans-serif; font-size: 32px; font-weight: 800; color: var(--green); }
+        .stat-label { font-size: 12px; color: var(--muted); margin-top: 4px; text-transform: uppercase; letter-spacing: 1px; }
+
+        .section-title { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 700; margin: 40px 0 16px; display: flex; align-items: center; gap: 12px; }
+        .section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+        table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 10px; }
+        th { padding: 14px 16px; text-align: left; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid var(--border); background: #0d1610; }
+        td { padding: 13px 16px; font-size: 14px; border-bottom: 1px solid #0d1610; }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: rgba(0,200,150,0.03); }
+
+        .badge { padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+        .badge-green  { background: rgba(0,200,150,0.15);  color: var(--green); }
+        .badge-yellow { background: rgba(255,200,0,0.15);  color: #ffc800; }
+        .badge-red    { background: rgba(255,100,100,0.15); color: #ff6464; }
+        .empty { color: var(--muted); text-align: center; padding: 24px; font-size: 14px; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div>
+            <a href="/dashboard" class="back">← Back to Dashboard</a>
+            <h1>Analytics & Reports</h1>
+        </div>
+        <div class="rank-badge">🏆 Your Leaderboard Rank: #{{ my_rank }}</div>
+    </div>
+
+    <!-- Summary Stats -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-num">{{ trade_summary|length }}</div>
+            <div class="stat-label">Trading Days</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-num">{{ top_projects|length }}</div>
+            <div class="stat-label">Total Projects</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-num">{{ user_activity|length }}</div>
+            <div class="stat-label">Registered Users</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-num">{{ emission_report|length }}</div>
+            <div class="stat-label">Emission Reports</div>
+        </div>
+    </div>
+
+    <!-- Daily Trade Summary -->
+    <div class="section-title">📅 Daily Trade Summary <small style="font-size:12px; color:var(--muted); font-weight:400;">(trade_summary VIEW)</small></div>
+    <table>
+        <tr>
+            <th>Date</th><th>Trades</th><th>Quantity</th>
+            <th>Total Volume ($)</th><th>Avg Price</th><th>Max Price</th><th>Min Price</th>
+        </tr>
+        {% for row in trade_summary %}
+        <tr>
+            <td>{{ row.trade_date }}</td>
+            <td>{{ row.total_trades }}</td>
+            <td>{{ row.total_quantity }}</td>
+            <td>${{ "%.2f"|format(row.total_volume or 0) }}</td>
+            <td>${{ "%.2f"|format(row.avg_price or 0) }}</td>
+            <td>${{ "%.2f"|format(row.max_price or 0) }}</td>
+            <td>${{ "%.2f"|format(row.min_price or 0) }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="empty">No trade data yet</td></tr>
+        {% endfor %}
+    </table>
+
+    <!-- Top Projects -->
+    <div class="section-title">🌿 Top Projects by Revenue <small style="font-size:12px; color:var(--muted); font-weight:400;">(top_projects VIEW)</small></div>
+    <table>
+        <tr>
+            <th>Project</th><th>Country</th><th>Type</th>
+            <th>Credits Issued</th><th>Total Qty</th><th>Revenue ($)</th><th>Status</th>
+        </tr>
+        {% for p in top_projects %}
+        <tr>
+            <td>{{ p.proj_name }}</td>
+            <td>{{ p.country }}</td>
+            <td>{{ p.project_type }}</td>
+            <td>{{ p.credits_issued }}</td>
+            <td>{{ p.total_quantity }}</td>
+            <td>${{ "%.2f"|format(p.total_revenue or 0) }}</td>
+            <td>
+                {% if p.status == 'active' %}
+                <span class="badge badge-green">Active</span>
+                {% elif p.status == 'pending' %}
+                <span class="badge badge-yellow">Pending</span>
+                {% else %}
+                <span class="badge badge-red">{{ p.status }}</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="empty">No project data yet</td></tr>
+        {% endfor %}
+    </table>
+
+    <!-- User Activity -->
+    <div class="section-title">👥 User Activity <small style="font-size:12px; color:var(--muted); font-weight:400;">(user_activity VIEW)</small></div>
+    <table>
+        <tr>
+            <th>Username</th><th>Role</th><th>Balance ($)</th>
+            <th>Total Trades</th><th>Total Spent ($)</th><th>Total Actions</th><th>Last Trade</th>
+        </tr>
+        {% for u in user_activity %}
+        <tr>
+            <td>{{ u.username }}</td>
+            <td>{{ u.role }}</td>
+            <td>${{ "%.2f"|format(u.balance or 0) }}</td>
+            <td>{{ u.total_trades }}</td>
+            <td>${{ "%.2f"|format(u.total_spent or 0) }}</td>
+            <td>{{ u.total_actions }}</td>
+            <td>{{ u.last_trade or '—' }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <!-- Emission Report -->
+    <div class="section-title">📊 Emission Report <small style="font-size:12px; color:var(--muted); font-weight:400;">(generate_emission_report PROCEDURE)</small></div>
+    <table>
+        <tr>
+            <th>Project</th><th>Country</th><th>Type</th>
+            <th>Credits Issued</th><th>Total Qty</th><th>Revenue ($)</th><th>Trades</th><th>Status</th>
+        </tr>
+        {% for r in emission_report %}
+        <tr>
+            <td>{{ r.proj_name }}</td>
+            <td>{{ r.country }}</td>
+            <td>{{ r.project_type }}</td>
+            <td>{{ r.total_credits_issued }}</td>
+            <td>{{ r.total_quantity }}</td>
+            <td>${{ "%.2f"|format(r.total_revenue or 0) }}</td>
+            <td>{{ r.total_trades }}</td>
+            <td>
+                {% if r.status == 'active' %}
+                <span class="badge badge-green">Active</span>
+                {% else %}
+                <span class="badge badge-yellow">{{ r.status }}</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="empty">No emission data yet</td></tr>
+        {% endfor %}
+    </table>
+
+</body>
+</html>

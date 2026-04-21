@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Review Listing — Carbon Trade</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --green: #00c896; --dark: #0a0f0d; --card: #111a15; --border: #1e2e24; --text: #e8f5ee; --muted: #5a7a65; --red: #ff6b6b; }
+        body { font-family: 'DM Sans', sans-serif; background: var(--dark); color: var(--text); min-height: 100vh; }
+
+        .navbar { background: var(--card); border-bottom: 1px solid var(--border); padding: 0 32px; display: flex; align-items: center; justify-content: space-between; height: 64px; }
+        .nav-logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 18px; color: var(--green); display: flex; align-items: center; gap: 8px; }
+        .nav-dot { width: 8px; height: 8px; background: var(--green); border-radius: 50%; animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(1.6); } }
+
+        .main { padding: 48px 32px; display: flex; justify-content: center; }
+        .wrapper { width: 100%; max-width: 520px; }
+
+        .steps { display: flex; align-items: center; gap: 0; margin-bottom: 40px; }
+        .step { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+        .step-num { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 12px; }
+        .step.done .step-num { background: var(--green); color: var(--dark); }
+        .step.active .step-num { background: var(--green); color: var(--dark); }
+        .step.inactive .step-num { background: var(--border); color: var(--muted); }
+        .step.done .step-label, .step.active .step-label { color: var(--green); font-weight: 600; }
+        .step.inactive .step-label { color: var(--muted); }
+        .step-line { flex: 1; height: 1px; background: var(--border); margin: 0 12px; }
+
+        h1 { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 800; margin-bottom: 8px; }
+        .sub { color: var(--muted); font-size: 14px; margin-bottom: 32px; }
+
+        .order-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; margin-bottom: 20px; }
+        .order-header { padding: 18px 24px; border-bottom: 1px solid var(--border); background: #0d1610; }
+        .project-badge { display: inline-block; padding: 3px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; text-transform: uppercase; background: rgba(0,200,150,0.15); color: var(--green); margin-bottom: 6px; }
+        .project-name { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; }
+        .order-body { padding: 20px 24px; }
+        .detail-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #0d1610; font-size: 14px; }
+        .detail-row:last-child { border-bottom: none; }
+        .detail-label { color: var(--muted); }
+        .detail-value { font-weight: 600; }
+
+        .highlight-box { background: rgba(0,200,150,0.06); border: 1px solid rgba(0,200,150,0.2); border-radius: 12px; padding: 20px 24px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
+        .highlight-label { color: var(--muted); font-size: 14px; }
+        .highlight-value { font-family: 'Syne', sans-serif; font-size: 26px; font-weight: 800; color: var(--green); }
+        .highlight-sub { font-size: 12px; color: var(--muted); }
+
+        .checkbox-row { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 20px; font-size: 13px; color: var(--muted); line-height: 1.5; }
+        .checkbox-row input { margin-top: 2px; accent-color: var(--green); width: 16px; height: 16px; cursor: pointer; flex-shrink: 0; }
+
+        .btn-row { display: flex; gap: 12px; }
+        .btn-back { flex: 1; padding: 14px; background: transparent; border: 1px solid var(--border); border-radius: 8px; color: var(--muted); font-size: 14px; cursor: pointer; text-align: center; text-decoration: none; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+        .btn-back:hover { border-color: var(--text); color: var(--text); }
+        .btn-confirm { flex: 2; padding: 14px; background: var(--green); color: var(--dark); border: none; border-radius: 8px; font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; cursor: pointer; letter-spacing: 1px; transition: all 0.2s; }
+        .btn-confirm:hover { background: #00e0a8; box-shadow: 0 8px 25px rgba(0,200,150,0.3); }
+        .btn-confirm:disabled { background: var(--border); color: var(--muted); cursor: not-allowed; box-shadow: none; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-logo"><div class="nav-dot"></div>Carbon Trade</div>
+    </nav>
+
+    <div class="main">
+        <div class="wrapper">
+            <div class="steps">
+                <div class="step done"><div class="step-num">✓</div><div class="step-label">Details</div></div>
+                <div class="step-line"></div>
+                <div class="step active"><div class="step-num">2</div><div class="step-label">Review Listing</div></div>
+                <div class="step-line"></div>
+                <div class="step inactive"><div class="step-num">3</div><div class="step-label">Listed!</div></div>
+            </div>
+
+            <h1>Review Your Listing</h1>
+            <p class="sub">Confirm the details before listing on the marketplace.</p>
+
+            <div class="order-card">
+                <div class="order-header">
+                    <div class="project-badge">{{ credit.project_type }}</div>
+                    <div class="project-name">{{ credit.proj_name }}</div>
+                </div>
+                <div class="order-body">
+                    <div class="detail-row">
+                        <span class="detail-label">📍 Country</span>
+                        <span class="detail-value">{{ credit.country }}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">💳 Credit ID</span>
+                        <span class="detail-value">#{{ credit.credit_id }}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">📦 Available Quantity</span>
+                        <span class="detail-value">{{ credit.quantity }} credits</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">📅 Expires On</span>
+                        <span class="detail-value">{{ credit.expires_on }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="highlight-box">
+                <div>
+                    <div class="highlight-label">Your Asking Price</div>
+                    <div class="highlight-sub">per carbon credit</div>
+                </div>
+                <div style="text-align:right">
+                    <div class="highlight-value">${{ new_price }}</div>
+                    <div class="highlight-sub">Total value: ${{ "%.2f"|format(new_price * credit.quantity) }}</div>
+                </div>
+            </div>
+
+            <form method="POST" action="/sell/confirm">
+                <input type="hidden" name="credit_id" value="{{ credit.credit_id }}">
+                <input type="hidden" name="price" value="{{ new_price }}">
+                <div class="checkbox-row">
+                    <input type="checkbox" id="agree" onchange="toggleBtn(this)">
+                    <label for="agree">I confirm I want to list <strong>Credit #{{ credit.credit_id }}</strong> on the marketplace at <strong>${{ new_price }}</strong> per credit. This will make it visible to all buyers.</label>
+                </div>
+                <div class="btn-row">
+                    <a href="/sell" class="btn-back">← Back</a>
+                    <button class="btn-confirm" type="submit" id="confirmBtn" disabled>LIST ON MARKETPLACE →</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function toggleBtn(checkbox) {
+            document.getElementById('confirmBtn').disabled = !checkbox.checked;
+        }
+    </script>
+</body>
+</html>

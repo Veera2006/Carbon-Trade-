@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Projects — Carbon Trade</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --green: #00c896;
+            --dark: #0a0f0d;
+            --card: #111a15;
+            --card2: #0d1610;
+            --border: #1e2e24;
+            --text: #e8f5ee;
+            --muted: #5a7a65;
+            --red: #ff6b6b;
+            --yellow: #ffd166;
+            --blue: #74b9ff;
+        }
+
+        body { font-family: 'DM Sans', sans-serif; background: var(--dark); color: var(--text); }
+
+        .navbar {
+            background: var(--card); border-bottom: 1px solid var(--border);
+            padding: 0 32px; display: flex; align-items: center;
+            justify-content: space-between; height: 64px;
+            position: sticky; top: 0; z-index: 100;
+        }
+
+        .nav-logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 18px; color: var(--green); display: flex; align-items: center; gap: 8px; }
+        .nav-dot { width: 8px; height: 8px; background: var(--green); border-radius: 50%; animation: pulse 2s infinite; }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(1.6); }
+        }
+
+        .nav-links { display: flex; align-items: center; gap: 4px; }
+        .nav-links a { color: var(--muted); text-decoration: none; font-size: 14px; padding: 8px 16px; border-radius: 6px; transition: all 0.2s; }
+        .nav-links a:hover, .nav-links a.active { color: var(--text); background: var(--border); }
+        .nav-links a.logout { color: var(--red); border: 1px solid rgba(255,107,107,0.2); }
+        .nav-links a.logout:hover { background: rgba(255,107,107,0.1); }
+
+        .main { padding: 32px; max-width: 1200px; margin: auto; }
+
+        /* HEADER */
+        .page-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 28px; flex-wrap: wrap; gap: 16px; }
+
+        .page-header h1 { font-family: 'Syne', sans-serif; font-size: 32px; font-weight: 800; margin-bottom: 6px; }
+        .page-header p { color: var(--muted); font-size: 14px; }
+
+        .submit-btn {
+            padding: 12px 22px;
+            background: var(--green); color: var(--dark);
+            border: none; border-radius: 10px;
+            font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700;
+            cursor: pointer; transition: all 0.2s; white-space: nowrap;
+        }
+
+        .submit-btn:hover { background: #00e0a8; box-shadow: 0 4px 15px rgba(0,200,150,0.3); }
+
+        /* STATS BAR */
+        .stats-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px; }
+
+        .stat-card {
+            background: var(--card); border: 1px solid var(--border);
+            border-radius: 10px; padding: 18px 20px;
+            display: flex; align-items: center; gap: 14px;
+        }
+
+        .stat-icon { font-size: 28px; }
+        .stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+        .stat-value { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; color: var(--green); }
+
+        /* ALERTS */
+        .alert-success {
+            background: rgba(0,200,150,0.1); border: 1px solid rgba(0,200,150,0.3);
+            color: var(--green); padding: 14px 18px; border-radius: 10px;
+            margin-bottom: 24px; font-size: 14px; display: flex; align-items: center; gap: 8px;
+        }
+
+        .alert-error {
+            background: rgba(255,107,107,0.1); border: 1px solid rgba(255,107,107,0.3);
+            color: var(--red); padding: 14px 18px; border-radius: 10px;
+            margin-bottom: 24px; font-size: 14px; display: flex; align-items: center; gap: 8px;
+        }
+
+        /* FILTERS */
+        .filter-bar { display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap; align-items: center; }
+
+        .filter-btn {
+            padding: 7px 16px; border-radius: 20px;
+            border: 1px solid var(--border); background: transparent;
+            color: var(--muted); font-family: 'DM Sans', sans-serif;
+            font-size: 13px; cursor: pointer; transition: all 0.2s;
+        }
+
+        .filter-btn:hover { border-color: var(--green); color: var(--green); }
+        .filter-btn.active { border-color: var(--green); color: var(--green); background: rgba(0,200,150,0.08); }
+
+        .search-box {
+            margin-left: auto;
+            padding: 8px 16px;
+            background: var(--card); border: 1px solid var(--border);
+            border-radius: 20px; color: var(--text);
+            font-family: 'DM Sans', sans-serif; font-size: 13px;
+            outline: none; transition: border-color 0.2s; width: 200px;
+        }
+
+        .search-box:focus { border-color: var(--green); }
+        .search-box::placeholder { color: var(--muted); }
+
+        /* GRID */
+        .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+
+        .proj-card {
+            background: var(--card); border: 1px solid var(--border);
+            border-radius: 14px; overflow: hidden; transition: all 0.3s;
+        }
+
+        .proj-card:hover { border-color: var(--green); transform: translateY(-3px); box-shadow: 0 16px 32px rgba(0,0,0,0.3); }
+        .proj-card.hidden { display: none; }
+
+        .proj-banner { height: 5px; }
+        .active-banner    { background: var(--green); }
+        .pending-banner   { background: var(--yellow); }
+        .completed-banner { background: var(--blue); }
+        .rejected-banner  { background: var(--red); }
+
+        .proj-body { padding: 20px; }
+
+        .proj-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 10px; }
+
+        .proj-type {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 4px 12px; border-radius: 20px; font-size: 11px;
+            font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;
+        }
+
+        .reforestation { background: rgba(0,200,150,0.15); color: var(--green); }
+        .solar         { background: rgba(255,209,102,0.15); color: var(--yellow); }
+        .wind          { background: rgba(116,185,255,0.15); color: var(--blue); }
+        .methane       { background: rgba(255,107,107,0.15); color: var(--red); }
+        .ocean         { background: rgba(116,185,255,0.15); color: var(--blue); }
+
+        .badge { padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; text-transform: uppercase; }
+        .active    { background: rgba(0,200,150,0.15); color: var(--green); border: 1px solid rgba(0,200,150,0.3); }
+        .pending   { background: rgba(255,209,102,0.15); color: var(--yellow); border: 1px solid rgba(255,209,102,0.3); }
+        .completed { background: rgba(116,185,255,0.15); color: var(--blue); border: 1px solid rgba(116,185,255,0.3); }
+        .rejected  { background: rgba(255,107,107,0.15); color: var(--red); border: 1px solid rgba(255,107,107,0.3); }
+
+        .proj-name { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+
+        .proj-meta { font-size: 13px; color: var(--muted); display: flex; flex-direction: column; gap: 3px; margin-bottom: 14px; }
+
+        /* CREDIT INFO BOX */
+        .credit-info {
+            background: var(--card2); border: 1px solid var(--border);
+            border-radius: 8px; padding: 12px; margin-bottom: 14px;
+            display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px;
+        }
+
+        .ci-item { text-align: center; }
+        .ci-value { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; color: var(--green); }
+        .ci-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
+
+        .proj-footer { display: flex; align-items: center; justify-content: space-between; padding-top: 12px; border-top: 1px solid var(--border); }
+
+        .view-btn {
+            padding: 6px 14px; background: transparent;
+            border: 1px solid var(--border); color: var(--muted);
+            border-radius: 6px; font-size: 12px; font-weight: 600;
+            cursor: pointer; text-decoration: none; transition: all 0.2s;
+        }
+
+        .view-btn:hover { border-color: var(--green); color: var(--green); }
+
+        .market-btn {
+            padding: 6px 14px; background: var(--green); color: var(--dark);
+            border: none; border-radius: 6px;
+            font-family: 'Syne', sans-serif; font-size: 12px; font-weight: 700;
+            cursor: pointer; text-decoration: none; transition: all 0.2s;
+        }
+
+        .market-btn:hover { background: #00e0a8; }
+
+        /* SUBMIT MODAL */
+        .modal-overlay {
+            display: none; position: fixed; inset: 0;
+            background: rgba(0,0,0,0.7); z-index: 999;
+            justify-content: center; align-items: center;
+        }
+
+        .modal-overlay.open { display: flex; }
+
+        .modal {
+            background: var(--card); border: 1px solid var(--border);
+            border-radius: 16px; padding: 36px; width: 520px;
+            max-height: 90vh; overflow-y: auto;
+            position: relative;
+        }
+
+        .modal-title { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; margin-bottom: 6px; }
+        .modal-sub { font-size: 13px; color: var(--muted); margin-bottom: 28px; }
+
+        .close-btn {
+            position: absolute; top: 16px; right: 20px;
+            background: none; border: none; color: var(--muted);
+            font-size: 20px; cursor: pointer; transition: color 0.2s;
+        }
+
+        .close-btn:hover { color: var(--red); }
+
+        .field { margin-bottom: 18px; }
+
+        .field label {
+            font-size: 12px; color: var(--muted);
+            text-transform: uppercase; letter-spacing: 1px;
+            display: block; margin-bottom: 8px;
+        }
+
+        .field input, .field select {
+            width: 100%; padding: 12px 16px;
+            background: var(--dark); border: 1px solid var(--border);
+            border-radius: 8px; color: var(--text);
+            font-family: 'DM Sans', sans-serif; font-size: 14px;
+            outline: none; transition: border-color 0.2s;
+        }
+
+        .field input:focus, .field select:focus { border-color: var(--green); }
+        .field select option { background: var(--dark); }
+
+        .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+        .submit-form-btn {
+            width: 100%; padding: 14px; background: var(--green); color: var(--dark);
+            border: none; border-radius: 8px;
+            font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700;
+            cursor: pointer; transition: all 0.2s; margin-top: 8px;
+        }
+
+        .submit-form-btn:hover { background: #00e0a8; box-shadow: 0 4px 15px rgba(0,200,150,0.3); }
+
+        .no-results { text-align: center; padding: 60px 20px; color: var(--muted); font-size: 15px; grid-column: 1 / -1; }
+        .no-results-icon { font-size: 48px; margin-bottom: 16px; opacity: 0.3; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-logo"><div class="nav-dot"></div>Carbon Trade</div>
+        <div class="nav-links">
+            <a href="/dashboard">Dashboard</a>
+            <a href="/market">Marketplace</a>
+            <a href="/projects" class="active">Projects</a>
+            <a href="/sell">Sell Credits</a>
+            {% if session['role'] == 'admin' %}<a href="/admin">Admin</a>{% endif %}
+            <a href="/logout" class="logout">Logout</a>
+        </div>
+    </nav>
+
+    <div class="main">
+
+        <div class="page-header">
+            <div>
+                <h1>Carbon Projects</h1>
+                <p>Browse verified carbon offset projects around the world</p>
+            </div>
+            {% if has_company %}
+            <button class="submit-btn" onclick="openModal()">+ Submit New Project</button>
+            {% endif %}
+        </div>
+
+        {% if success %}
+        <div class="alert-success">✅ {{ success }}</div>
+        {% endif %}
+
+        {% if error %}
+        <div class="alert-error">⚠ {{ error }}</div>
+        {% endif %}
+
+        <!-- STATS BAR -->
+        <div class="stats-bar">
+            <div class="stat-card">
+                <div class="stat-icon">🌍</div>
+                <div>
+                    <div class="stat-label">Total Projects</div>
+                    <div class="stat-value">{{ total }}</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">✅</div>
+                <div>
+                    <div class="stat-label">Active</div>
+                    <div class="stat-value" style="color: var(--green)">{{ active }}</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">⏳</div>
+                <div>
+                    <div class="stat-label">Pending Approval</div>
+                    <div class="stat-value" style="color: var(--yellow)">{{ pending }}</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🏁</div>
+                <div>
+                    <div class="stat-label">Completed</div>
+                    <div class="stat-value" style="color: var(--blue)">{{ completed }}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FILTER BAR -->
+        <div class="filter-bar">
+            <button class="filter-btn active" onclick="filterProjects('all', this)">All</button>
+            <button class="filter-btn" onclick="filterProjects('active', this)">✅ Active</button>
+            <button class="filter-btn" onclick="filterProjects('pending', this)">⏳ Pending</button>
+            <button class="filter-btn" onclick="filterProjects('completed', this)">🏁 Completed</button>
+            <button class="filter-btn" onclick="filterProjects('rejected', this)">❌ Rejected</button>
+            <input class="search-box" type="text" placeholder="🔍 Search projects..." oninput="searchProjects(this.value)">
+        </div>
+
+        <!-- PROJECT GRID -->
+        <div class="grid" id="projectGrid">
+            {% for p in projects %}
+            <div class="proj-card" data-status="{{ p.status }}" data-name="{{ p.proj_name | lower }}">
+                <div class="proj-banner {{ p.status }}-banner"></div>
+                <div class="proj-body">
+                    <div class="proj-top">
+                        <div class="proj-type {{ p.type }}">
+                            {% if p.type == 'reforestation' %}🌳
+                            {% elif p.type == 'solar' %}☀️
+                            {% elif p.type == 'wind' %}💨
+                            {% elif p.type == 'ocean' %}🌊
+                            {% elif p.type == 'methane' %}⚡
+                            {% endif %}
+                            {{ p.type }}
+                        </div>
+                        <span class="badge {{ p.status }}">{{ p.status }}</span>
+                    </div>
+
+                    <div class="proj-name">{{ p.proj_name }}</div>
+
+                    <div class="proj-meta">
+                        <span>📍 {{ p.country }}</span>
+                        <span>🗓 Listed {{ p.created_at.strftime('%b %Y') if p.created_at else 'N/A' }}</span>
+                    </div>
+
+                    <!-- CREDIT INFO -->
+                    <div class="credit-info">
+                        <div class="ci-item">
+                            <div class="ci-value">{{ p.credit_listings }}</div>
+                            <div class="ci-label">Listings</div>
+                        </div>
+                        <div class="ci-item">
+                            <div class="ci-value">{{ p.total_credits }}</div>
+                            <div class="ci-label">Credits</div>
+                        </div>
+                        <div class="ci-item">
+                            <div class="ci-value">
+                                {% if p.avg_price > 0 %}${{ "%.0f"|format(p.avg_price) }}{% else %}—{% endif %}
+                            </div>
+                            <div class="ci-label">Avg Price</div>
+                        </div>
+                    </div>
+
+                    <div class="proj-footer">
+                        <span style="font-size: 12px; color: var(--muted);">
+                            🗺 {{ "%.2f"|format(p.latitude) }}, {{ "%.2f"|format(p.longitude) }}
+                        </span>
+                        {% if p.status == 'active' and p.total_credits > 0 %}
+                        <a href="/market" class="market-btn">Buy Credits →</a>
+                        {% elif session['role'] == 'admin' and p.status == 'pending' %}
+                        <a href="/approve/{{ p.proj_id }}" class="market-btn">Approve ✓</a>
+                        {% else %}
+                        <span style="font-size: 12px; color: var(--muted);">No credits listed</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+
+            <div class="no-results" id="noResults" style="display:none;">
+                <div class="no-results-icon">🔍</div>
+                No projects match your filter.
+            </div>
+        </div>
+    </div>
+
+    <!-- SUBMIT PROJECT MODAL -->
+    <div class="modal-overlay" id="modalOverlay" onclick="closeModalOutside(event)">
+        <div class="modal">
+            <button class="close-btn" onclick="closeModal()">✕</button>
+            <div class="modal-title">Submit New Project</div>
+            <div class="modal-sub">Your project will be reviewed by an admin before going live.</div>
+
+            <form method="POST">
+                <div class="field">
+                    <label>Project Name</label>
+                    <input type="text" name="proj_name" placeholder="e.g. Kerala Mangrove Restoration" required>
+                </div>
+
+                <div class="row">
+                    <div class="field">
+                        <label>Project Type</label>
+                        <select name="type" required>
+                            <option value="reforestation">🌳 Reforestation</option>
+                            <option value="solar">☀️ Solar</option>
+                            <option value="wind">💨 Wind</option>
+                            <option value="ocean">🌊 Ocean</option>
+                            <option value="methane">⚡ Methane</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>Country</label>
+                        <input type="text" name="country" placeholder="e.g. India" required>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="field">
+                        <label>Latitude</label>
+                        <input type="number" name="latitude" placeholder="e.g. 20.5" step="0.000001">
+                    </div>
+                    <div class="field">
+                        <label>Longitude</label>
+                        <input type="number" name="longitude" placeholder="e.g. 75.8" step="0.000001">
+                    </div>
+                </div>
+
+                <button class="submit-form-btn" type="submit">SUBMIT FOR APPROVAL →</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function openModal() {
+            document.getElementById('modalOverlay').classList.add('open');
+        }
+
+        function closeModal() {
+            document.getElementById('modalOverlay').classList.remove('open');
+        }
+
+        function closeModalOutside(e) {
+            if (e.target === document.getElementById('modalOverlay')) closeModal();
+        }
+
+        function filterProjects(status, btn) {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            const cards = document.querySelectorAll('.proj-card');
+            let visible = 0;
+            cards.forEach(card => {
+                const match = status === 'all' || card.dataset.status === status;
+                card.classList.toggle('hidden', !match);
+                if (match) visible++;
+            });
+
+            document.getElementById('noResults').style.display = visible === 0 ? 'block' : 'none';
+        }
+
+        function searchProjects(query) {
+            const q = query.toLowerCase();
+            const cards = document.querySelectorAll('.proj-card');
+            let visible = 0;
+            cards.forEach(card => {
+                const match = card.dataset.name.includes(q);
+                card.classList.toggle('hidden', !match);
+                if (match) visible++;
+            });
+            document.getElementById('noResults').style.display = visible === 0 ? 'block' : 'none';
+        }
+    </script>
+</body>
+</html>
